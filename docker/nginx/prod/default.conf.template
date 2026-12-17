@@ -1,5 +1,5 @@
 # Nginx de préproduction/production : sert public/ et délègue le PHP à php-fpm (php:9000).
-# ${SERVER_NAME} est substitué au démarrage (envsubst) ; les autres $variables sont celles de nginx.
+# ${SERVER_NAME} et ${PHP_UPSTREAM} sont substitués au démarrage (envsubst) ; les autres $variables sont celles de nginx.
 
 server_tokens off;
 
@@ -71,7 +71,7 @@ server {
 
     # Seul le front controller est exécuté
     location ~ ^/index\.php(/|$) {
-        fastcgi_pass php:9000;
+        fastcgi_pass ${PHP_UPSTREAM}:9000;
         fastcgi_split_path_info ^(.+\.php)(/.*)$;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
