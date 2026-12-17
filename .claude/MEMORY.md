@@ -6,14 +6,14 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-11 10:22** — Branche `feature/23-couleur-indigo` (depuis `f757eba`) : en-tête et pied de page en bleu indigo (fiche `documentation-dev/2026-12-11_10-22_Etape-23-couleur-indigo-en-tete-et-pied-de-page.md`) ; commandes de commit / push / PR données. **Projet terminé côté code** ; reste le parcours d'achat vérifié à la main par l'utilisateur.
 - **2026-12-16 16:49** — Branche `preprod` (`401ec2d`) : préproduction Dokploy préparée pour https://irina.cf2m.tech/ (`compose.dokploy.yaml`, `docs/devops/dokploy-preprod.md`, fiche `documentation-dev/2026-12-16_16-49_Preproduction-Dokploy-irina-cf2m-tech.md`) ; vérificateur OK ; docs à commiter. Base `app` de dev réinstallée (volume `ecommerce-sandbox_database_data` partagé avec un autre projet du même nom Compose). **Prochaine session** : `auditeur-securite`, puis déploiement réel dans Dokploy et contrôles du § 11 de la doc.
+- **2026-12-17 11:41** — Branche `preprod` : audit de sécurité de la préproduction Dokploy (fiche `documentation-dev/2026-12-17_11-41_Audit-securite-preproduction-Dokploy.md`) : 2 hautes (H1 secrets copiés dans `.env.local.php` par `dump-env prod` ; H2 nom `php` ambigu sur `dokploy-network`), 2 moyennes (M1 `X-Forwarded-*` forgeables depuis le réseau partagé ; M2 mot de passe admin de démo exposé un moment), 6 basses. **Prochaine étape** : décision de l'utilisateur sur les correctifs (H1, H2 au minimum, Isolated Deployment recommandé), puis déploiement réel.
 
 ## À faire
 
 Étapes terminées : cochées dans `PLAN.md`.
 
-- [ ] Préproduction Dokploy (irina.cf2m.tech) : passage d'`auditeur-securite`, déploiement réel, puis vérifier sur le serveur : certificat et redirection https, `dokploy-network` déclaré deux fois, IP de Traefik (resserrer `TRUSTED_PROXIES`), cookie `Secure`, noms des champs de l'UI Dokploy.
+- [ ] Préproduction Dokploy (irina.cf2m.tech) : audit fait le 2026-12-17 ; **corriger H1 et H2 avant le déploiement** (et M1, M2) ; puis déploiement réel et vérifier sur le serveur : `.env` écrit par Dokploy et contenu de `.env.local.php`, aucun autre `php` sur `dokploy-network`, certificat et redirection https, IP de Traefik (`TRUSTED_PROXIES`), cookie `Secure`, port 8025 libre et fermé de l'extérieur, connexion `admin@example.com` / `password` refusée, noms des champs de l'UI Dokploy.
 
 
 
