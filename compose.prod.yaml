@@ -17,6 +17,8 @@ x-php-environment: &php-environment
   APP_SHARE_DIR: var/share
   DATABASE_URL: "mysql://${DB_USER:?DB_USER obligatoire}:${DB_PASSWORD:?DB_PASSWORD obligatoire}@database:3306/${DB_NAME:?DB_NAME obligatoire}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
   MAILER_DSN: ${MAILER_DSN:?MAILER_DSN obligatoire}
+  # Plus aucun .env dans l'image (dump-env --empty) : fixé ici. Invariant ADR 0011 (transport Doctrine).
+  MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
   # Regex ancrée du nom d'hôte public, ex. '^preprod\.example\.com$' (entre quotes simples dans le .env)
   TRUSTED_HOSTS: ${TRUSTED_HOSTS:?TRUSTED_HOSTS obligatoire}
   # Passerelle Docker vue par nginx quand le reverse proxy de l'hôte se connecte (sous-réseau fixé plus bas)

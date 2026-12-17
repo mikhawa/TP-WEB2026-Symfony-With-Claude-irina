@@ -5,8 +5,10 @@
 # Particularités par rapport à compose.prod.yaml :
 #   - pas de container_name, pas de nom de projet, pas de sous-réseau fixe : Dokploy impose le nom du
 #     projet Compose (-p) et plusieurs applications partagent l'hôte ;
-#   - aucun port publié sur l'hôte pour le site : HTTPS est assuré par le Traefik de Dokploy, qui
-#     joint nginx par le réseau externe `dokploy-network` (domaine configuré dans l'interface) ;
+#   - aucun port publié sur l'hôte pour le site : HTTPS est assuré par le Traefik de Dokploy (domaine
+#     configuré dans l'interface). Ce fichier ne déclare AUCUN réseau externe : activer « Isolated
+#     Deployment » dans Dokploy, qui crée un réseau propre à la stack et y raccorde Traefik. Ne jamais
+#     mettre nginx sur `dokploy-network`, partagé avec tous les autres projets de l'hôte ;
 #   - migrations automatiques à chaque déploiement (service one-shot `migrate`) ;
 #   - Mailpit dans la stack : aucun e-mail réel ne part ; interface non publique (voir plus bas) ;
 #   - les variables viennent de l'onglet Environment de Dokploy (fichier .env à côté de ce fichier).
@@ -15,14 +17,17 @@
 x-php-environment: &php-environment
   APP_ENV: prod
   APP_DEBUG: "0"
-  # Nom volontairement différent d'APP_SECRET : le .env écrit par Dokploy se retrouve dans le contexte
-  # de build, et `composer dump-env prod` copierait un APP_SECRET dans l'image. Le secret n'existe
-  # donc, côté application, que dans l'environnement d'exécution.
+  # Le .env écrit par Dokploy se retrouve dans le contexte de build ; le Dockerfile le supprime et
+  # compile un .env.local.php vide (`dump-env --empty`). Le secret n'existe donc, côté application,
+  # que dans l'environnement d'exécution. Le nom SF_APP_SECRET est conservé côté Dokploy.
   APP_SECRET: ${SF_APP_SECRET:?SF_APP_SECRET obligatoire}
   APP_SHARE_DIR: var/share
   DATABASE_URL: "mysql://${DB_USER:?DB_USER obligatoire}:${DB_PASSWORD:?DB_PASSWORD obligatoire}@database:3306/${DB_NAME:?DB_NAME obligatoire}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
   # Mailpit de la stack : capture tout, rien ne sort.
   MAILER_DSN: "smtp://mailer:1025"
+  # Plus aucun .env dans l'image : tout ce qui en venait doit être fixé ici. Invariant ADR 0011 :
+  # e-mails écrits dans la transaction de la commande (transport Doctrine, table des migrations).
+  MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
   # Regex ancrée du nom d'hôte public : '^irina\.cf2m\.tech$' (entre quotes simples dans Dokploy)
   TRUSTED_HOSTS: ${TRUSTED_HOSTS:?TRUSTED_HOSTS obligatoire}
   # Traefik arrive depuis une adresse privée du réseau Docker, inconnue d'avance : on fait confiance
@@ -46,11 +51,10 @@ services:
     image: souffle-dokploy-nginx
     environment:
       SERVER_NAME: ${SERVER_NAME:?SERVER_NAME obligatoire}
-    # Pas de `ports:` : Traefik atteint le port 80 du conteneur par dokploy-network.
-    # Dans l'interface Dokploy : Domains > service `nginx`, port 80, HTTPS (Let's Encrypt).
-    networks:
-      - default
-      - dokploy-network
+      # Alias unique de php-fpm (défense en profondeur : aucun autre projet ne peut répondre à ce nom).
+      PHP_UPSTREAM: souffle-irina-php
+    # Pas de `ports:` : Traefik atteint le port 80 du conteneur par le réseau isolé créé par Dokploy
+    # (Isolated Deployment). Dans l'interface Dokploy : Domains > service `nginx`, port 80, HTTPS.
     volumes:
       - uploads_data:/var/www/html/public/uploads/products:ro
       - media_cache_data:/var/www/html/public/media/cache:ro
@@ -69,6 +73,10 @@ services:
       target: prod
     image: souffle-dokploy-php
     environment: *php-environment
+    networks:
+      default:
+        aliases:
+          - souffle-irina-php
     volumes:
       - sessions_data:/var/www/html/var/share
       - logs_data:/var/www/html/var/log
@@ -188,11 +196,6 @@ services:
         composer install --no-interaction --no-progress --no-scripts -q
         php bin/console doctrine:fixtures:load -n
         chown -R 33:33 /uploads
-
-networks:
-  # Réseau de Traefik, créé par Dokploy : externe, jamais créé ni supprimé par cette stack.
-  dokploy-network:
-    external: true
 
 volumes:
   database_data:

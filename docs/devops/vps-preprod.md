@@ -39,7 +39,7 @@ nginx (`default.conf.template`) : `server_tokens off` ; serveur par défaut qui 
 
 ## 3. Variables d'environnement et secrets
 
-Aucun secret n'est versionné ni embarqué dans l'image. `compose.prod.yaml` n'a **aucune valeur par défaut** pour les secrets : une variable obligatoire absente fait échouer `docker compose` (`${VAR:?...}`). Les variables passées par Compose l'emportent sur les valeurs de `.env` compilées dans l'image (`.env.local.php`).
+Aucun secret n'est versionné ni embarqué dans l'image. `compose.prod.yaml` n'a **aucune valeur par défaut** pour les secrets : une variable obligatoire absente fait échouer `docker compose` (`${VAR:?...}`). L'image ne contient aucune valeur d'un fichier `.env` : le Dockerfile supprime les `.env*` puis lance `composer dump-env prod --empty` (`.env.local.php` ne contient que `APP_ENV=prod`) ; toute la configuration vient de l'environnement fixé par `compose.prod.yaml`. Contrôle : `docker run --rm ecommerce-preprod-php cat .env.local.php`.
 
 ### 3.1 Variables à définir
 
@@ -62,7 +62,7 @@ Aucun secret n'est versionné ni embarqué dans l'image. `compose.prod.yaml` n'a
 
 - `DATABASE_URL` : construite par `compose.prod.yaml` à partir de `DB_*` (hôte `database`, MariaDB 11.4).
 - `APP_ENV` / `APP_DEBUG` : fixés à `prod` / `0` par l'image et le compose.
-- `MESSENGER_TRANSPORT_DSN` : vient de `.env` (compilé dans l'image) : `doctrine://default?auto_setup=0`, table `messenger_messages` créée par les migrations. Ne pas le remplacer (invariant de l'ADR 0011 : e-mails écrits dans la même transaction que la commande).
+- `MESSENGER_TRANSPORT_DSN` : fixé par `compose.prod.yaml` (plus aucun `.env` dans l'image) à `doctrine://default?auto_setup=0`, table `messenger_messages` créée par les migrations. Ne pas le remplacer (invariant de l'ADR 0011 : e-mails écrits dans la même transaction que la commande).
 - **`DELIVERY_COUNTRIES` n'est pas une variable d'environnement** : c'est la constante PHP `CheckoutData::DELIVERY_COUNTRIES` (FR, BE, LU, NL, RO), modifiable seulement dans le code.
 
 ### 3.3 Fichier `.env.prod.local`

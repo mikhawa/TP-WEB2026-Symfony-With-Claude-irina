@@ -61,11 +61,13 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 
 # 2. Code, puis autoloader optimisé (classmap-authoritative : aucun accès disque pour l'autoload)
 COPY . .
+# Aucune valeur d'un fichier .env ne doit finir dans l'image (Dokploy écrit ses secrets dans un .env à la
+# racine du contexte de build) : on supprime les .env*, puis `dump-env --empty` écrit un .env.local.php
+# qui ne contient que APP_ENV=prod, sans rien lire. Toute la configuration vient donc de l'environnement
+# d'exécution des conteneurs (voir x-php-environment dans les fichiers compose).
 RUN composer install --no-dev --optimize-autoloader --classmap-authoritative --no-scripts --prefer-dist \
-    && composer dump-env prod \
-    # .env et .env.local ne servent plus (.env.local.php les remplace) : ne pas laisser d'éventuels secrets
-    # dans l'image (Dokploy écrit ses variables dans un .env à la racine du contexte de build).
-    && rm -f .env .env.local
+    && rm -f .env .env.local .env.*.local .env.local.php \
+    && composer dump-env prod --empty
 
 # 3. Assets (AssetMapper, sans Node.js) puis cache de production.
 # Les variables passées en ligne ne servent qu'à ce que le noyau démarre pendant le chauffage du
@@ -75,6 +77,8 @@ RUN export APP_ENV=prod APP_DEBUG=0 \
         APP_SECRET=build-only-not-a-secret \
         DATABASE_URL='mysql://build:build@127.0.0.1:3306/build?serverVersion=11.4.0-MariaDB&charset=utf8mb4' \
         MAILER_DSN='null://null' \
+        MESSENGER_TRANSPORT_DSN='doctrine://default?auto_setup=0' \
+        APP_SHARE_DIR=var/share \
         TRUSTED_HOSTS='^build\.invalid$' \
         TRUSTED_PROXIES=127.0.0.1 \
         DEFAULT_URI='https://build.invalid' \
@@ -111,7 +115,7 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
 # ---------------------------------------------------------------------------
 # Nginx de production : embarque public/ (assets compilés, bundles) issu de `build`
 # ---------------------------------------------------------------------------
-FROM nginx:1.27-alpine AS nginx-prod
+FROM nginx:1.28-alpine AS nginx-prod
 
 COPY --from=build /var/www/html/public /var/www/html/public
 # uploads et miniatures arrivent par volumes nommés (peuplés par le conteneur php, voir compose.prod.yaml)
@@ -128,7 +132,10 @@ COPY docker/nginx/prod/real-ip.conf /etc/nginx/snippets/real-ip.conf
 # Gabarit : l'entrypoint officiel y substitue ${SERVER_NAME} (envsubst) et écrit conf.d/default.conf
 COPY docker/nginx/prod/default.conf.template /etc/nginx/templates/default.conf.template
 
-ENV NGINX_ENVSUBST_FILTER=^SERVER_NAME$
+# PHP_UPSTREAM : nom DNS du service php-fpm (`php` par défaut ; compose.dokploy.yaml le remplace par un
+# alias réseau unique, car dokploy-network peut héberger d'autres projets).
+ENV PHP_UPSTREAM=php \
+    NGINX_ENVSUBST_FILTER=^(SERVER_NAME|PHP_UPSTREAM)$
 
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 \
     CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
