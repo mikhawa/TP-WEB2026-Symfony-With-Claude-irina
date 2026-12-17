@@ -6,14 +6,14 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-16 16:49** — Branche `preprod` (`401ec2d`) : préproduction Dokploy préparée pour https://irina.cf2m.tech/ (`compose.dokploy.yaml`, `docs/devops/dokploy-preprod.md`, fiche `documentation-dev/2026-12-16_16-49_Preproduction-Dokploy-irina-cf2m-tech.md`) ; vérificateur OK ; docs à commiter. Base `app` de dev réinstallée (volume `ecommerce-sandbox_database_data` partagé avec un autre projet du même nom Compose). **Prochaine session** : `auditeur-securite`, puis déploiement réel dans Dokploy et contrôles du § 11 de la doc.
 - **2026-12-17 11:41** — Branche `preprod` : audit de sécurité de la préproduction Dokploy (fiche `documentation-dev/2026-12-17_11-41_Audit-securite-preproduction-Dokploy.md`) : 2 hautes (H1 secrets copiés dans `.env.local.php` par `dump-env prod` ; H2 nom `php` ambigu sur `dokploy-network`), 2 moyennes (M1 `X-Forwarded-*` forgeables depuis le réseau partagé ; M2 mot de passe admin de démo exposé un moment), 6 basses. **Prochaine étape** : décision de l'utilisateur sur les correctifs (H1, H2 au minimum, Isolated Deployment recommandé), puis déploiement réel.
+- **2026-12-17 12:00** — Branche `preprod` : correctifs H1, H2, M1, M2, B1, B3 de l'audit (fiche `documentation-dev/2026-12-17_12-00_Correctifs-audit-securite-preproduction-Dokploy.md`) ; `verificateur` OK (937 tests). Valeurs témoins `CANARI_*` présentes dans le commit local `97b45a4` (non poussé), retirées de l'arbre : amender ou commiter le retrait avant de pousser. **Prochaine étape** : déploiement réel dans Dokploy avec **Isolated Deployment**, contrôles du § 11.
 
 ## À faire
 
 Étapes terminées : cochées dans `PLAN.md`.
 
-- [ ] Préproduction Dokploy (irina.cf2m.tech) : audit fait le 2026-12-17 ; **corriger H1 et H2 avant le déploiement** (et M1, M2) ; puis déploiement réel et vérifier sur le serveur : `.env` écrit par Dokploy et contenu de `.env.local.php`, aucun autre `php` sur `dokploy-network`, certificat et redirection https, IP de Traefik (`TRUSTED_PROXIES`), cookie `Secure`, port 8025 libre et fermé de l'extérieur, connexion `admin@example.com` / `password` refusée, noms des champs de l'UI Dokploy.
+- [ ] Préproduction Dokploy (irina.cf2m.tech) : audit et correctifs faits le 2026-12-17 ; reste le déploiement réel (Isolated Deployment, démo chargée avant l'ajout du domaine) et les contrôles serveur : `.env.local.php` de l'image = `APP_ENV` seul, `getent hosts php souffle-irina-php` depuis nginx, label `traefik.docker.network` sur le réseau isolé, IP de Traefik (`TRUSTED_PROXIES`, `set_real_ip_from`), certificat et redirection https, cookie `Secure`, port 8025 libre et fermé de l'extérieur, `admin@example.com` / `password` refusé. Basses non traitées : B2 (limites des conteneurs), B4 (port Mailpit fixe), B5 (HSTS / CSP), B6 (protéger la branche `preprod`) ; `.env` hors `.dockerignore` (couche de cache de build).
 
 
 
