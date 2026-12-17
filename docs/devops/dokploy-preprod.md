@@ -73,7 +73,7 @@ Une variable obligatoire absente fait échouer le déploiement avec un message e
 3. Onglet **General** :
    - *Compose Type* : **Docker Compose** (pas Stack).
    - *Source* : **Git** (ou GitHub si l'application GitHub de Dokploy est configurée) : URL du dépôt, branche `preprod`.
-   - *Compose Path* : `./compose.dokploy.yaml`.
+   - *Compose Path* : `./compose.dokploy.yaml`. Si Dokploy ignore ce champ (la commande du journal affiche encore `-f ./docker-compose.yml`, erreur « Compose file not found »), laisser la valeur par défaut : le dépôt contient un **lien symbolique `docker-compose.yml` → `compose.dokploy.yaml`**, la stack reste définie dans un seul fichier. En dev, `docker compose` sans `-f` continue d'utiliser `compose.yaml` (avertissement « Found multiple config files… Using compose.yaml », sans conséquence).
    - **Isolated Deployment : activé** (obligatoire : réseau propre à la stack, voir § 1 ; sans lui, nginx et php seraient sur le réseau par défaut sans Traefik, ou il faudrait exposer `dokploy-network` aux autres projets). Laisser **Randomize Compose** désactivé (il renomme services et volumes).
 4. Onglet **Environment** : coller les variables du § 3.
 5. Onglet **Domains** : **Add domain** :
