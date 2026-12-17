@@ -178,6 +178,15 @@ services:
     environment:
       APP_ENV: dev
       COMPOSER_ALLOW_SUPERUSER: "1"
+      # Dokploy remplace le .env du dépôt par le sien (variables de l'onglet Environment) : les valeurs
+      # que l'environnement dev lisait dans le .env versionné doivent donc être fournies ici.
+      DEFAULT_URI: "https://${SERVER_NAME:?SERVER_NAME obligatoire}"
+      MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
+      MAILER_DSN: "null://null"
+      APP_SHARE_DIR: var/share
+      SHOP_EMAIL: "${SHOP_EMAIL:?SHOP_EMAIL obligatoire}"
+      TRUSTED_PROXIES: 127.0.0.1
+      TRUSTED_HOSTS: "${TRUSTED_HOSTS:?TRUSTED_HOSTS obligatoire}"
       DATABASE_URL: "mysql://${DB_USER:?DB_USER obligatoire}:${DB_PASSWORD:?DB_PASSWORD obligatoire}@database:3306/${DB_NAME:?DB_NAME obligatoire}?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
     volumes:
       - .:/src:ro
