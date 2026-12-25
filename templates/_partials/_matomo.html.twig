@@ -1,0 +1,35 @@
+{#
+    Suivi d'audience Matomo (matomo.cf2m.tech), inclus dans le <head> de toutes les pages : front, pages d'erreur
+    et back-office. Actif seulement si MATOMO_SITE_ID est défini (préproduction, compose.dokploy.yaml) : rien en
+    dev, en test ni ailleurs.
+    Turbo change de page sans recharger le document : les visites suivantes sont comptées sur « turbo:load »,
+    seulement si l'URL a changé (la première page est déjà comptée au chargement).
+#}
+{% if matomo_site_id %}
+<!-- Matomo -->
+<script>
+  var _paq = window._paq = window._paq || [];
+  /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="//matomo.cf2m.tech/";
+    _paq.push(['setTrackerUrl', u+'matomo.php']);
+    _paq.push(['setSiteId', '{{ matomo_site_id|e('js') }}']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+
+    var page = function() { return location.href.split('#')[0]; }, last = page();
+    d.addEventListener('turbo:load', function() {
+      if (page() === last) { return; }
+      _paq.push(['setReferrerUrl', last]);
+      last = page();
+      _paq.push(['setCustomUrl', last]);
+      _paq.push(['setDocumentTitle', d.title]);
+      _paq.push(['trackPageView']);
+      _paq.push(['enableLinkTracking']);
+    });
+  })();
+</script>
+<!-- End Matomo Code -->
+{% endif %}

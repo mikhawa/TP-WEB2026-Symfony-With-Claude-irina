@@ -1,0 +1,7 @@
+{# Surcharge du layout EasyAdmin : ajoute seulement le suivi Matomo dans le <head> de toutes les pages du back-office. #}
+{% extends '@!EasyAdmin/layout.html.twig' %}
+
+{% block configured_head_contents %}
+    {{ parent() }}
+    {{ include('_partials/_matomo.html.twig') }}
+{% endblock %}

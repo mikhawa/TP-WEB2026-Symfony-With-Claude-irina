@@ -2,7 +2,7 @@
     Page d'erreur générique (500 et autres codes sans gabarit dédié), étape 21, affichée hors mode debug.
     Gabarit MINIMAL, volontairement indépendant de base.html.twig : une erreur 500 peut venir de la base de données,
     de la session ou d'un composant ; cette page n'utilise ni base, ni session, ni composant Live, ni sécurité,
-    ni JavaScript. Seuls le traducteur, le routeur et la feuille de style (AssetMapper) sont sollicités.
+    ni JavaScript de l'application (seul le suivi Matomo, externe et actif en préproduction). Seuls le traducteur, le routeur et la feuille de style (AssetMapper) sont sollicités.
 #}
 {%- set langue = app.request.locale in app_locales()|map(l => l.value) ? app.request.locale : 'fr' -%}
 <!DOCTYPE html>
@@ -13,6 +13,7 @@
         <meta name="robots" content="noindex">
         <title>{{ 'error.generic.title'|trans }} — {{ 'brand.name'|trans }}</title>
         <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {{ include('_partials/_matomo.html.twig') }}
     </head>
     <body>
         <header class="site-header">

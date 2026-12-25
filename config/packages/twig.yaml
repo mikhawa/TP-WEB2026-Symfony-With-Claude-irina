@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    globals:
+        # Identifiant du site dans Matomo ; vide = aucun suivi (voir templates/_partials/_matomo.html.twig).
+        matomo_site_id: '%env(MATOMO_SITE_ID)%'
     # Le nom de la boutique n'est plus une variable globale : il est traduit (clé « brand.name » du domaine
     # « messages », amendement de l'ADR 0009) et passé au paramètre ICU {shop_name} par les gabarits.
 

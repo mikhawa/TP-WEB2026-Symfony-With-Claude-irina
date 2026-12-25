@@ -35,6 +35,8 @@ x-php-environment: &php-environment
   TRUSTED_PROXIES: ${TRUSTED_PROXIES:-PRIVATE_SUBNETS}
   DEFAULT_URI: https://${SERVER_NAME:?SERVER_NAME obligatoire}
   SHOP_EMAIL: ${SHOP_EMAIL:?SHOP_EMAIL obligatoire}
+  # Suivi d'audience Matomo (matomo.cf2m.tech) : identifiant du site, public. Vide = aucun suivi.
+  MATOMO_SITE_ID: "5"
 
 x-logging: &logging
   driver: json-file

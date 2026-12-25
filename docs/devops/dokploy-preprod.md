@@ -64,7 +64,7 @@ openssl rand -hex 32    # une valeur différente pour SF_APP_SECRET, DB_PASSWORD
 | `TRUSTED_PROXIES` | non | défaut `PRIVATE_SUBNETS` | à préciser seulement pour resserrer (IP de Traefik) |
 | `MAILPIT_PORT` | non | défaut `8025` | port **local** (127.0.0.1) de l'interface Mailpit |
 
-Une variable obligatoire absente fait échouer le déploiement avec un message explicite (`${VAR:?}`). Ne **pas** définir `APP_ENV`, `APP_DEBUG`, `DATABASE_URL`, `MAILER_DSN` : le compose les fixe.
+Une variable obligatoire absente fait échouer le déploiement avec un message explicite (`${VAR:?}`). Ne **pas** définir `APP_ENV`, `APP_DEBUG`, `DATABASE_URL`, `MAILER_DSN` : le compose les fixe. Il fixe aussi `MATOMO_SITE_ID` (`5`), qui active le suivi d'audience Matomo (`matomo.cf2m.tech`) sur toutes les pages, back-office compris ; sans cette variable (dev, tests, `compose.prod.yaml`), aucun code de suivi n'est rendu.
 
 ## 4. Création du service dans Dokploy
 

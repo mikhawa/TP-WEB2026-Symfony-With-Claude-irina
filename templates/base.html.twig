@@ -15,6 +15,7 @@
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
+        {{ include('_partials/_matomo.html.twig') }}
     </head>
     <body>
         <a class="skip-link" href="#contenu">{{ 'layout.skip_link'|trans }}</a>
