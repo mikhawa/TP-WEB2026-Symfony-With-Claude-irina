@@ -13,15 +13,21 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Zenstruck\Foundry\Test\Factories;
+use Zenstruck\Foundry\Test\ResetDatabase;
 
 /**
  * Page « Crédits photos » (étape 21) : publique, traduite (fr, en, nl, ro), liée depuis le pied de page,
  * une entrée par photo créditée (27 produits + 2 photos de l'accueil), avec lien Commons, auteur, licence
  * (lien vers son texte, sauf domaine public) et remarque traduite. Données : config/photo_credits.yaml.
- * La page n'interroge pas la base (aucune réinitialisation nécessaire).
+ * La base est réinitialisée (donc vide) : la page affiche le nom du produit en base qui utilise la photo, et ne
+ * reprend celui du fichier que s'il n'y en a pas ; le résultat ne doit pas dépendre des tests précédents.
  */
 final class PageCreditsPhotosTest extends WebTestCase
 {
+    use Factories;
+    use ResetDatabase;
+
     private const int NOMBRE_DE_PHOTOS = 29;
 
     /** @return iterable<string, array{string}> */
