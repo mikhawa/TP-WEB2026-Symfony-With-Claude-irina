@@ -27,7 +27,7 @@ Créés par les fixtures (`src/Story/AppStory.php`). Mot de passe commun : **`pa
 | `ioana.popescu@example.com` | `ROLE_USER` | Ioana Popescu |
 | `nouveau@example.com` | `ROLE_USER`, adresse e-mail **non vérifiée** (commande impossible tant que le lien n'est pas ouvert : le demander par « Renvoyer l'e-mail de vérification » dans « Mon compte », puis l'ouvrir dans Mailpit) | Nina Nouvelle |
 
-Connexion : http://localhost:8000/connexion — back-office : http://localhost:8000/admin.
+Connexion : http://localhost:8000/fr/connexion — back-office : http://localhost:8000/admin.
 
 Recharger les fixtures (**vide la base de dev**) :
 

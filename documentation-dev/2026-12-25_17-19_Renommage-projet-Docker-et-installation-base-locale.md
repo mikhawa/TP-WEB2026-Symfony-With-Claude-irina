@@ -15,12 +15,14 @@
 
 - `compose.yaml` — modifié
 - `docs/devops/docker-setup.md` — modifié
+- `README.md` — modifié
 - `.claude/MEMORY.md` — modifié
 
 ## Résumé des changements
 
 - Projet Docker renommé `ecommerce-sandbox-irina` (image du worker : `ecommerce-sandbox-irina-php`).
 - Pile relancée sur un volume neuf `ecommerce-sandbox-irina_database_data` ; ancien volume `ecommerce-sandbox_database_data` conservé intact.
+- Lien de connexion du README corrigé (`/fr/connexion`, l’ancien répondait 404).
 - 4 migrations appliquées, fixtures chargées : 27 produits, 5 catégories, 7 utilisateurs, 8 commandes.
 
 ## Raison
