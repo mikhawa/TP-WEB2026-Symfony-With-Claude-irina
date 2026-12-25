@@ -6,8 +6,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-17 12:00** — Branche `preprod` : correctifs H1, H2, M1, M2, B1, B3 de l'audit (fiche `documentation-dev/2026-12-17_12-00_Correctifs-audit-securite-preproduction-Dokploy.md`) ; `verificateur` OK (937 tests). Valeurs témoins `CANARI_*` présentes dans le commit local `97b45a4` (non poussé), retirées de l'arbre : amender ou commiter le retrait avant de pousser. **Prochaine étape** : déploiement réel dans Dokploy avec **Isolated Deployment**, contrôles du § 11.
 - **2026-12-25 17:19** — Branche `main` : projet Docker de dev renommé `ecommerce-sandbox-irina` (le nom `ecommerce-sandbox` et son volume MariaDB étaient partagés avec d'autres dossiers du poste ; ancien volume conservé), base locale migrée et fixtures chargées (fiche `documentation-dev/2026-12-25_17-19_Renommage-projet-Docker-et-installation-base-locale.md`). **Prochaine étape** : inchangée (déploiement réel dans Dokploy).
+- **2026-12-25 17:35** — Branche `main` : suivi Matomo (site 5) sur le front, les pages d'erreur et le back-office, activé seulement par `MATOMO_SITE_ID` dans `compose.dokploy.yaml` (fiche `documentation-dev/2026-12-25_17-35_Suivi-Matomo-preproduction.md`). **Prochaine étape** : fusionner `main` dans `preprod`, déployer, contrôler les visites dans Matomo.
 
 ## À faire
 
@@ -78,6 +78,7 @@ Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 
 
 ## Points ouverts
 
+- `PageCreditsPhotosTest` n'utilise pas `ResetDatabase` : il dépend de l'ordre des tests (échoue seul ou si la suite est découpée, OK dans l'ordre normal) ; constaté le 2026-12-25, non corrigé.
 - Audit étape 22, **B2 accepté** (2026-12-11) : les noms (français et traduits) acceptent des caractères de contrôle, de direction (U+202E) ou de largeur nulle ; seulement un administrateur peut les saisir ; pas de XSS. Correctif possible plus tard : `Assert\Regex('/^[^\p{Cc}\p{Cf}]*$/u')` sur les noms.
 
 - Tests avec un noyau sans debug (`PagesErreurTest`, étape 21) : le cache n'est pas revalidé ; après une modification de code ou de gabarit, `rm -rf var/cache/test` avant de les lancer (la CI part d'un cache vide). Rendu prod en ligne de commande : `APP_SECRET` n'est défini que dans `.env.dev` / `.env.test`.
