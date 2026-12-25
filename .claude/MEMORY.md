@@ -6,8 +6,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 Historique complet : `git log` et `documentation-dev/`. Ne garder ici que les 2 dernières entrées.
 
-- **2026-12-17 11:41** — Branche `preprod` : audit de sécurité de la préproduction Dokploy (fiche `documentation-dev/2026-12-17_11-41_Audit-securite-preproduction-Dokploy.md`) : 2 hautes (H1 secrets copiés dans `.env.local.php` par `dump-env prod` ; H2 nom `php` ambigu sur `dokploy-network`), 2 moyennes (M1 `X-Forwarded-*` forgeables depuis le réseau partagé ; M2 mot de passe admin de démo exposé un moment), 6 basses. **Prochaine étape** : décision de l'utilisateur sur les correctifs (H1, H2 au minimum, Isolated Deployment recommandé), puis déploiement réel.
 - **2026-12-17 12:00** — Branche `preprod` : correctifs H1, H2, M1, M2, B1, B3 de l'audit (fiche `documentation-dev/2026-12-17_12-00_Correctifs-audit-securite-preproduction-Dokploy.md`) ; `verificateur` OK (937 tests). Valeurs témoins `CANARI_*` présentes dans le commit local `97b45a4` (non poussé), retirées de l'arbre : amender ou commiter le retrait avant de pousser. **Prochaine étape** : déploiement réel dans Dokploy avec **Isolated Deployment**, contrôles du § 11.
+- **2026-12-25 17:19** — Branche `main` : projet Docker de dev renommé `ecommerce-sandbox-irina` (le nom `ecommerce-sandbox` et son volume MariaDB étaient partagés avec d'autres dossiers du poste ; ancien volume conservé), base locale migrée et fixtures chargées (fiche `documentation-dev/2026-12-25_17-19_Renommage-projet-Docker-et-installation-base-locale.md`). **Prochaine étape** : inchangée (déploiement réel dans Dokploy).
 
 ## À faire
 

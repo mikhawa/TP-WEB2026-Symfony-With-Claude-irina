@@ -1,6 +1,6 @@
 # Stack Docker de développement
 
-Source de vérité : `compose.yaml` (projet `ecommerce-sandbox`) et le dossier `docker/`. Ce document décrit l'état de ces fichiers ; en cas d'écart, les fichiers font foi.
+Source de vérité : `compose.yaml` (projet `ecommerce-sandbox-irina`) et le dossier `docker/`. Ce document décrit l'état de ces fichiers ; en cas d'écart, les fichiers font foi.
 
 ## Services
 
@@ -8,7 +8,7 @@ Source de vérité : `compose.yaml` (projet `ecommerce-sandbox`) et le dossier `
 |---|---|---|---|
 | `nginx` | `nginx:1.27-alpine` | Sert `public/` et transmet le PHP à `php:9000` (FastCGI). Sert aussi `public/uploads/products/` directement. | `NGINX_PORT` (défaut `8000`) |
 | `php` | `docker/php/Dockerfile`, cible `dev` (`php:8.5-fpm`) | PHP-FPM et CLI : Composer, Symfony Console, PHPUnit. Extensions `intl`, `pdo_mysql`, `zip`, `gd`, `opcache`. | aucun |
-| `worker` | même build que `php` (image `ecommerce-sandbox-php`) | Consommateur Messenger : `php bin/console messenger:consume async -vv --time-limit=3600 --memory-limit=256M`. Redémarre automatiquement (`restart: unless-stopped`). | aucun |
+| `worker` | même build que `php` (image `ecommerce-sandbox-irina-php`) | Consommateur Messenger : `php bin/console messenger:consume async -vv --time-limit=3600 --memory-limit=256M`. Redémarre automatiquement (`restart: unless-stopped`). | aucun |
 | `database` | `mariadb:11.4` | Base applicative `app` (défaut) et base de test `app_test`. Healthcheck `healthcheck.sh`. | aucun (non publié) |
 | `phpmyadmin` | `phpmyadmin:5` | Interface web de la base (`PMA_HOST=database`). | `PHPMYADMIN_PORT` (défaut `8081`) |
 | `mailer` | `axllent/mailpit:v1.34.1` (version épinglée) | Capture des e-mails. Interface web ; SMTP `mailer:1025` uniquement sur le réseau Docker. | `MAILPIT_PORT` (défaut `8025`) |

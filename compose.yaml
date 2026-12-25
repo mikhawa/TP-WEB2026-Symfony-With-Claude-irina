@@ -1,7 +1,7 @@
 # Stack Docker de développement (voir CLAUDE.md §2.1).
 # Les valeurs par défaut sont des identifiants de dev sans valeur ; surcharger via
 # l'environnement ou un fichier .env.local (jamais commité) : docker compose --env-file .env.local up -d
-name: ecommerce-sandbox
+name: ecommerce-sandbox-irina
 
 services:
   nginx:
@@ -44,7 +44,7 @@ services:
       args:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
-    image: ecommerce-sandbox-php
+    image: ecommerce-sandbox-irina-php
     command: ["php", "bin/console", "messenger:consume", "async", "-vv", "--time-limit=3600", "--memory-limit=256M"]
     restart: unless-stopped
     volumes:
