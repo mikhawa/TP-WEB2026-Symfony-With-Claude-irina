@@ -10,8 +10,8 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
-        "easycorp/easyadmin-bundle": "^5.11.2",
-        "liip/imagine-bundle": "^2.19",
+        "easycorp/easyadmin-bundle": "^5.12.0",
+        "liip/imagine-bundle": "^2.20",
         "phpdocumentor/reflection-docblock": "^6.0",
         "phpstan/phpdoc-parser": "^2.6.1",
         "symfony/asset": "7.4.*",
@@ -48,24 +48,24 @@
         "symfony/workflow": "7.4.*",
         "symfony/yaml": "7.4.*",
         "symfonycasts/verify-email-bundle": "^1.19",
-        "twig/extra-bundle": "^2.12|^3.0",
-        "twig/twig": "^2.12|^3.0",
+        "twig/extra-bundle": "^2.12|^3.32",
+        "twig/twig": "^2.12|^3.32.1",
         "vich/uploader-bundle": "^3.0"
     },
     "require-dev": {
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.4",
-        "phpstan/phpstan-doctrine": "^2.1.9",
+        "phpstan/phpstan": "^2.4.1",
+        "phpstan/phpstan-doctrine": "^2.1.10",
         "phpstan/phpstan-symfony": "^2.1",
-        "phpunit/phpunit": "^13.5.4",
+        "phpunit/phpunit": "^13.5.6",
         "symfony/browser-kit": "7.4.*",
         "symfony/css-selector": "7.4.*",
         "symfony/debug-bundle": "7.4.*",
         "symfony/maker-bundle": "^1.0",
         "symfony/stopwatch": "7.4.*",
         "symfony/web-profiler-bundle": "7.4.*",
-        "zenstruck/foundry": "^2.17"
+        "zenstruck/foundry": "^2.18"
     },
     "config": {
         "allow-plugins": {
